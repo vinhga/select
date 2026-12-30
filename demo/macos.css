@@ -1,0 +1,112 @@
+/*
+ * The look of macOS. It goes on top of the stylesheet of the library, and changes nothing else.
+ * Set color-scheme in the CSS of your page: it picks one of the two colors in each light-dark().
+ */
+
+.vselect {
+  --vselect-text: light-dark(#1d1d1f, #f5f5f7);
+  --vselect-muted: light-dark(#0009, #fff9);
+  --vselect-border: light-dark(#0004, #fff5);
+  --vselect-background: light-dark(#fff9, #ffffff1c);
+  --vselect-highlight: light-dark(#0001, #fff2);
+  --vselect-accent: #0a84ff;
+  --vselect-radius: 14px;
+  --vselect-height: 44px;
+  --vselect-gap: 8px;
+  --vselect-arrow-width: 42px;
+
+  border-color: transparent;
+  box-shadow: inset 0 1px 1px light-dark(#fff, #fff5), 0 1px 3px #0001;
+}
+
+.vselect:is([data-open], :has(> :focus-visible)) {
+  outline: var(--vselect-outline-width, 4px) solid #0a84ff73;
+}
+
+/* The blue button with the two arrows */
+.vselect::after {
+  top: calc(50% - 11px);
+  inset-inline-end: 10px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 7px;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'><path d='m8 9 3-3 3 3m0 4-3 3-3-3'/></svg>"),
+    linear-gradient(#4aa8ff, #0a7aff);
+  box-shadow: 0 1px 2px #003ca066;
+  rotate: none;
+}
+
+.vselect-tag {
+  border-radius: 99px;
+  background: light-dark(#fffa, #fff3);
+}
+
+/* Thick glass: it blurs what is behind, and its edge catches the light from two sides. */
+.vselect-menu {
+  border: 0;
+  border-radius: 20px;
+  background: light-dark(#ffffffb0, #2c2642a0);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 1.5px 1.5px 1px -0.5px light-dark(#fff, #fff6),
+    inset -1.5px -1.5px 1px -0.5px light-dark(#fffc, #fff4),
+    inset 0 0 14px light-dark(#fff8, #fff1),
+    0 24px 60px #1e005059;
+  transform-origin: top;
+}
+
+/* It springs out of the control. */
+@media (prefers-reduced-motion: no-preference) {
+  .vselect-menu {
+    animation: spring 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+}
+
+@keyframes spring {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.vselect-menu[data-side='top'] {
+  transform-origin: bottom;
+}
+
+.vselect-search {
+  margin: 8px 8px 2px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vselect-highlight);
+}
+
+/* The options fade out at both ends. */
+.vselect-list {
+  mask: linear-gradient(#0000, #000 10px calc(100% - 10px), #0000);
+}
+
+.vselect-heading {
+  padding-inline: 12px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.vselect-option {
+  padding: 7px 12px 7px 34px;
+  border-radius: 14px;
+}
+
+.vselect-option[data-active] {
+  background: var(--vselect-accent);
+  color: #fff;
+}
+
+/* The check mark goes in front. */
+.vselect-option::after {
+  inset-inline: 14px auto;
+  border-color: currentColor;
+}

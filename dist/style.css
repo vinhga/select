@@ -1,0 +1,413 @@
+/*
+ * Set any --vselect-* variable on :root, on a theme class or around a single select.
+ * The default colors follow the color-scheme of the page. For another theme, --vselect-text and
+ * --vselect-background are enough: the other colors come from those two.
+ *
+ * One class of yours, after this stylesheet, is enough to change a part. That is why some selectors are
+ * in :where, which adds no weight. Only the states weigh more: active, disabled, invalid, open and focused.
+ */
+.vselect {
+  --_text: var(--vselect-text, CanvasText);
+  --_background: var(--vselect-background, Canvas);
+  --_muted: var(--vselect-muted, color-mix(in srgb, var(--_text) 55%, var(--_background)));
+  --_border: var(--vselect-border, color-mix(in srgb, var(--_text) 18%, var(--_background)));
+  --_highlight: var(--vselect-highlight, color-mix(in srgb, var(--_text) 7%, var(--_background)));
+  --_accent: var(--vselect-accent, color-mix(in srgb, #3b82f6 80%, var(--_text)));
+  --_danger: var(--vselect-danger, color-mix(in srgb, #ef4444 80%, var(--_text)));
+  --_radius: var(--vselect-radius, 6px);
+  --_height: var(--vselect-height, 38px);
+  --_arrow-width: var(--vselect-arrow-width, 32px);
+}
+
+/* The control */
+
+.vselect {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* A long value does not make the select any wider. */
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--_height);
+  padding-block: 4px;
+  padding-inline: 8px var(--_arrow-width);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_background);
+  color: var(--_text);
+  line-height: 1.5;
+  text-align: start;
+}
+
+.vselect:where(:has(> .vselect-tag)) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.vselect:where(:has(> .vselect-clear)) {
+  padding-inline-end: calc(var(--_arrow-width) + 30px);
+}
+
+/* Without an arrow, only the padding is left of its place. */
+.vselect:where(:has(> .vselect-arrow:empty)) {
+  --_arrow-width: 8px;
+}
+
+/* Once the menu is closed, only the keyboard still has to show where it is. */
+.vselect:has(> :focus-visible),
+.vselect[data-open] {
+  border-color: transparent;
+  outline: var(--vselect-outline-width, 2px) solid var(--_accent);
+  outline-offset: -1px;
+}
+
+/* In a browser without popovers the menu gets no side, and has to cover what comes next. */
+.vselect:where(:has(> .vselect-menu:not([data-side]))) {
+  z-index: 1;
+}
+
+.vselect:has(> [aria-invalid='true']) {
+  border-color: var(--_danger);
+  outline-color: var(--_danger);
+}
+
+.vselect:has(> :disabled) {
+  background: var(--_highlight);
+  color: var(--_muted);
+}
+
+/* The arrow. It points up while the menu is open. */
+.vselect::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  inset-inline-end: calc(var(--_arrow-width) / 2 - 3px);
+  width: 7px;
+  height: 7px;
+  border: solid var(--_muted);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+.vselect:where([data-open])::after {
+  top: calc(50% - 1px);
+  rotate: 225deg;
+}
+
+.vselect-trigger {
+  all: unset;
+  min-height: 1.5em;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Comes after the tags, without a text. The margin lets it stay on their line even when that is full. */
+:where(.vselect:has(> .vselect-tag)) > .vselect-trigger {
+  order: 1;
+  flex: 1;
+  min-width: 2px;
+  margin-inline-end: -6px;
+  padding: 0;
+}
+
+/* The focus ring is around the whole control. */
+.vselect-trigger:focus,
+.vselect-search > input:focus {
+  outline: 0;
+  box-shadow: none;
+}
+
+/* Makes the whole control click like the trigger. Behind what is in it, so that the mouse finds that first. */
+.vselect-trigger::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.vselect-trigger[data-placeholder] {
+  color: var(--_muted);
+}
+
+.vselect-tag {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-inline: 8px;
+  overflow: hidden;
+  border-radius: calc(var(--_radius) - 2px);
+  background: var(--_highlight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vselect-tag:where(:has(> .vselect-remove)) {
+  padding-inline-end: 26px;
+}
+
+/* A disabled control has the color that its tags had, so they trade. */
+:where(.vselect:has(> :disabled)) > .vselect-tag {
+  background: var(--_background);
+}
+
+.vselect-remove,
+.vselect-clear {
+  all: unset;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 24px;
+  place-items: center;
+  color: var(--_muted);
+  cursor: pointer;
+}
+
+.vselect-clear {
+  inset-inline-end: calc(var(--_arrow-width) - 2px);
+}
+
+.vselect-remove:where(:empty)::before,
+.vselect-clear:where(:empty)::before {
+  content: '✕';
+  font-size: 0.8em;
+}
+
+.vselect-remove:hover,
+.vselect-clear:hover {
+  color: var(--_text);
+}
+
+/* The menu */
+
+.vselect-menu {
+  top: 100%;
+  inset-inline-start: 0;
+  width: var(--vselect-width, 100%);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_background);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  color: var(--_text);
+}
+
+.vselect-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--_border);
+}
+
+/* iOS zooms the page into any smaller input. */
+@media (pointer: coarse) {
+  .vselect-search {
+    font-size: max(1em, 16px);
+  }
+}
+
+/* The magnifier: a ring and a handle. */
+.vselect-search::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
+  background: var(--_muted);
+  /* Forced colors take away every background, and this one is the icon. */
+  forced-color-adjust: none;
+  clip-path: path(
+    'M.75 6.5a5.75 5.75 0 1 1 11.5 0a5.75 5.75 0 1 1-11.5 0zm1.5 0a4.25 4.25 0 1 0 8.5 0a4.25 4.25 0 1 0-8.5 0zm8.35 3.1l4.7 4.7-1 1-4.7-4.7z'
+  );
+}
+
+.vselect-search > input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+}
+
+.vselect-search > input::placeholder {
+  color: var(--_muted);
+  opacity: 1;
+}
+
+.vselect-list {
+  outline: 0;
+  overscroll-behavior: contain;
+}
+
+/* When empty these take no room but stay there, so that screen readers notice the text coming in. */
+.vselect-list:where(:not(:empty)) {
+  padding: 6px;
+}
+
+.vselect-status:where(:not(:empty)) {
+  padding: 8px 12px;
+}
+
+/* For a mouse, a slim scrollbar that only shows while the mouse is there. Touch screens have one like that already. */
+@media (hover: hover) {
+  .vselect-list {
+    --_thumb: var(--_border);
+    /*
+     * Keeps its place when there is nothing to scroll, or the options would get wider. Safari ignores
+     * scrollbar-gutter for a scrollbar with a style. Important, since the hook sets auto inline.
+     */
+    overflow-y: scroll !important;
+  }
+
+  .vselect-list:not(:hover, :active) {
+    --_thumb: transparent;
+  }
+
+  .vselect-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .vselect-list::-webkit-scrollbar-track {
+    /* Keeps it out of the round corners of the menu. */
+    margin-block: var(--_radius);
+  }
+
+  .vselect-list::-webkit-scrollbar-thumb {
+    min-height: 30px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: var(--_thumb) padding-box;
+  }
+
+  /* As wide as the padding, it takes the place of that and no room from the options. */
+  @supports selector(::-webkit-scrollbar) {
+    .vselect-list:where(:not(:empty)) {
+      padding-inline-end: 0;
+    }
+  }
+
+  /* Firefox has its own properties for it. Elsewhere they would replace the one above. */
+  @supports not selector(::-webkit-scrollbar) {
+    .vselect-list {
+      scrollbar-color: var(--_thumb) transparent;
+      scrollbar-width: thin;
+    }
+  }
+}
+
+/* More options are on their way. */
+.vselect-list:where([aria-busy='true']:not(:empty))::after {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 10px auto;
+  border: 2px solid var(--_border);
+  border-top-color: var(--_accent);
+  border-radius: 50%;
+  animation: vselect-spin 0.8s linear infinite;
+}
+
+@keyframes vselect-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.vselect-option {
+  position: relative;
+  padding-block: 6px;
+  padding-inline: 6px 28px;
+  border-radius: calc(var(--_radius) - 2px);
+  overflow-wrap: anywhere;
+}
+
+.vselect-option[data-active] {
+  background: var(--_highlight);
+  /* Only shows with forced colors, where the background does not. */
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+
+.vselect-option[aria-disabled='true'] {
+  color: var(--_muted);
+  opacity: 0.6;
+}
+
+/* The check mark */
+.vselect-option:where([aria-selected='true'])::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  inset-inline-end: 11px;
+  width: 4px;
+  height: 9px;
+  border: solid var(--_accent);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.vselect-heading {
+  padding: 8px 6px 4px;
+  color: var(--_muted);
+  font-size: 0.85em;
+}
+
+.vselect-status {
+  color: var(--_muted);
+}
+
+/* Your own icons, in the place of those drawn above. */
+
+.vselect:where(:has(> .vselect-arrow))::after,
+.vselect-search:where(:has(> .vselect-search-icon))::before,
+.vselect-list:where(:has(> .vselect-loading))::after,
+.vselect-option:where(:has(> .vselect-check))::after {
+  content: none;
+}
+
+.vselect-arrow,
+.vselect-check {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: var(--_arrow-width);
+  place-items: center;
+  color: var(--_muted);
+  pointer-events: none;
+}
+
+:where(.vselect[data-open]) > .vselect-arrow {
+  rotate: 180deg;
+}
+
+.vselect-check {
+  width: 28px;
+  color: var(--_accent);
+}
+
+.vselect-search-icon:where(:not(:empty)) {
+  display: grid;
+  margin-inline-end: 8px;
+  color: var(--_muted);
+}
+
+.vselect-loading {
+  display: grid;
+  padding: 8px;
+  place-items: center;
+  color: var(--_accent);
+}
+
+/* In an element of its own, as the text of an svg is, it would stand on the baseline: a bit off the middle. */
+:where(.vselect-arrow, .vselect-clear, .vselect-remove, .vselect-check, .vselect-search-icon, .vselect-loading)
+  :where(svg, img) {
+  display: block;
+}

@@ -1,0 +1,210 @@
+:root {
+  color-scheme: light dark;
+  --border: color-mix(in srgb, CanvasText 14%, Canvas);
+  --soft: color-mix(in srgb, CanvasText 4%, Canvas);
+  --muted: color-mix(in srgb, CanvasText 65%, Canvas);
+  --link: color-mix(in srgb, #3b82f6 80%, CanvasText);
+  --header: 56px;
+
+  --sh-keyword: light-dark(#cf222e, #ff7b72);
+  --sh-string: light-dark(#0a3069, #a5d6ff);
+  --sh-class: light-dark(#953800, #ffa657);
+  --sh-entity: light-dark(#116329, #7ee787);
+  --sh-property: light-dark(#0550ae, #79c0ff);
+  --sh-comment: var(--muted);
+
+  scroll-padding-top: calc(var(--header) + 16px);
+}
+
+body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 760px);
+  justify-content: center;
+  gap: 32px 56px;
+  margin: 0;
+  padding: 0 24px 120px;
+  background: Canvas;
+  color: CanvasText;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 24px;
+  align-items: center;
+  height: var(--header);
+  border-bottom: 1px solid var(--border);
+  background: Canvas;
+}
+
+header strong {
+  margin-inline-end: auto;
+}
+
+@media (width < 440px) {
+  :root {
+    --header: 72px;
+  }
+
+  header {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 18px;
+  }
+
+  header strong {
+    width: 100%;
+  }
+}
+
+nav {
+  position: sticky;
+  top: calc(var(--header) + 32px);
+  align-self: start;
+  max-height: calc(100vh - var(--header) - 64px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font-size: 14px;
+}
+
+nav a {
+  display: block;
+  padding: 3px 0;
+  color: var(--muted);
+}
+
+nav a[data-depth='3'] {
+  padding-inline-start: 14px;
+}
+
+nav a[data-depth='4'] {
+  padding-inline-start: 28px;
+}
+
+main > h1 {
+  margin-top: 0;
+}
+
+/* The links to the docs and the demo: the header has them. */
+main > h1 + p {
+  display: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 48px 0 16px;
+  line-height: 1.25;
+}
+
+h2 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+h3,
+h4 {
+  margin-top: 32px;
+}
+
+h2 + h3,
+h3 + h4 {
+  margin-top: 16px;
+}
+
+code {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--soft);
+  font: 0.86em ui-monospace, Menlo, Consolas, monospace;
+  box-decoration-break: clone;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--soft);
+  line-height: 1.5;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+  font-size: 13.5px;
+}
+
+table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+th,
+td {
+  padding: 8px 14px 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+td:nth-child(3) {
+  min-width: 140px;
+}
+
+thead:not(:has(th:not(:empty))) {
+  display: none;
+}
+
+img {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: 12px ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (width < 900px) {
+  body {
+    display: block;
+  }
+
+  nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-top: 8px;
+  }
+
+  nav a:not([data-depth='2']),
+  nav a[href='#api'] ~ a {
+    display: none;
+  }
+
+  main {
+    padding-top: 24px;
+  }
+}

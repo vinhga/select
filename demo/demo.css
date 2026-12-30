@@ -1,0 +1,223 @@
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px max(24px, 50vw - 480px) 320px;
+  background: Canvas;
+  color: CanvasText;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+a {
+  color: color-mix(in srgb, #3b82f6 80%, CanvasText);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+h1 {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: 24px;
+}
+
+@media (width < 480px) {
+  h1 {
+    width: 100%;
+  }
+}
+
+h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 15px;
+}
+
+h2 a {
+  font-weight: 400;
+  font-size: 13px;
+}
+
+p {
+  margin: 0 0 10px;
+  opacity: 0.65;
+  font-size: 14px;
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 32px 40px;
+}
+
+.states,
+form,
+label {
+  display: grid;
+  gap: 8px;
+}
+
+form > button {
+  justify-self: start;
+}
+
+main button {
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
+  border-radius: 6px;
+  background: Canvas;
+  color: CanvasText;
+  font: inherit;
+}
+
+dialog {
+  width: 320px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgb(0 0 0 / 0.3);
+}
+
+dialog > button {
+  margin-top: 16px;
+}
+
+.theme {
+  --vselect-accent: #e11d48;
+  --vselect-background: #fff1f2;
+  --vselect-text: #881337;
+  --vselect-radius: 20px;
+  --vselect-height: 44px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  line-height: 1.35;
+}
+
+.card b,
+.card small {
+  display: block;
+  font-weight: 500;
+}
+
+.card small {
+  opacity: 0.65;
+  font-weight: 400;
+}
+
+.badge {
+  margin-inline-start: auto;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, #22c55e 20%, Canvas);
+  font-size: 12px;
+}
+
+.badge[data-away] {
+  background: color-mix(in srgb, #f59e0b 20%, Canvas);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #6366f1;
+  color: #fff;
+}
+
+.plain {
+  padding: 0;
+  background: none;
+}
+
+.field {
+  position: relative;
+}
+
+.field > label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 0 4px;
+  background: Canvas;
+  pointer-events: none;
+  transition: 0.15s;
+}
+
+.vselect:is([data-open], :not(:has(> [data-placeholder]))) + label {
+  top: -9px;
+  font-size: 12px;
+}
+
+.filter > button {
+  border-style: dashed;
+  border-radius: 99px;
+}
+
+.count {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: #6366f1;
+  color: #fff;
+  font-size: 13px;
+}
+
+.filter-menu {
+  width: 240px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
+  border-radius: 12px;
+  font: inherit;
+}
+
+.filter-menu > input {
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.filter-menu ul {
+  margin: 6px 0;
+  padding: 0;
+  scrollbar-width: thin;
+}
+
+.filter-menu li {
+  padding: 5px;
+  border-radius: 6px;
+  list-style: none;
+}
+
+.filter-menu li[data-active] {
+  background: color-mix(in srgb, #6366f1 20%, Canvas);
+}
+
+.filter-menu footer,
+.menu-footer {
+  display: flex;
+  gap: 6px;
+}
+
+.menu-footer {
+  padding: 8px;
+  border-top: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
+}
