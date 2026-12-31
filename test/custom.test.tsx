@@ -108,7 +108,7 @@ test('what you lay over the control stays there while the menu is open', async (
 });
 
 test('the scrollbar appears over the list and widens only over the thumb', async () => {
-  css('.theme { --vselect-background: white; --vselect-border: #aaa; --vselect-muted: #555 }');
+  css('.theme { --vselect-background: white; --vselect-border: #aaa; --vselect-muted: #464646 }');
   await render(<Select aria-label="Fruit" className="theme" options={numbers} />);
   await trigger.click();
   const { width, height } = list.element().getBoundingClientRect();
@@ -133,7 +133,7 @@ test('the scrollbar appears over the list and widens only over the thumb', async
   await list.hover({ position: { x: width - 3, y: height - 20 } });
   expect(await pixels()).toEqual(slim);
   await list.hover({ position: { x: width - 3, y: 20 } });
-  expect(await pixels()).toEqual([153, 153, 153, 153, 153, 153]);
+  expect(await pixels()).toEqual([160, 160, 160, 160, 160, 160]);
   expect(row.getBoundingClientRect().width).toBe(rowWidth);
   await option('No. 1').hover();
   expect(await pixels()).toEqual(slim);

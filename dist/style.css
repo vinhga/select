@@ -288,7 +288,7 @@
   /* Widen the thumb inside its track so the options stay put. */
   .vselect-list::-webkit-scrollbar-thumb:hover {
     border-inline-width: 0;
-    background-color: color-mix(in srgb, var(--_border) 80%, var(--_muted));
+    background-color: color-mix(in srgb, var(--_border) 90%, var(--_muted));
   }
 
   /* As wide as the padding, it takes the place of that and no room from the options. */

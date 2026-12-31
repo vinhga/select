@@ -304,7 +304,7 @@ Load your CSS after `style.css` to override the base styles with a single class.
 | Nothing selected yet | `.vselect-trigger[data-placeholder]` |
 | Menu above the control | `.vselect-menu[data-side='top']` |
 
-The scrollbar appears when the pointer enters the list. In Chromium and Safari, hovering directly over the thumb widens it from 4 to 6 px and mixes 20% of `--vselect-muted` into its usual `--vselect-border` color. The options stay in place. Firefox and touch devices keep their native thumb behavior.
+The scrollbar appears when the pointer enters the list. In Chromium and Safari, hovering directly over the thumb widens it from 4 to 6 px and mixes 10% of `--vselect-muted` into its usual `--vselect-border` color. The options stay in place. Firefox and touch devices keep their native thumb behavior.
 
 To keep the thumb visible and set both colors, load these rules after `style.css`.
 
