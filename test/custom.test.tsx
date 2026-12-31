@@ -107,22 +107,39 @@ test('what you lay over the control stays there while the menu is open', async (
   expect(document.elementFromPoint(x + 5, y + 5)).toBe(badge);
 });
 
-test('the scrollbar only shows while the mouse is over the list', async () => {
-  css('.theme { --vselect-border: rgb(1, 2, 3) }');
-  await render(
-    <div className="theme">
-      <Select aria-label="Fruit" options={numbers} />
-    </div>,
-  );
+test('the scrollbar appears over the list and widens only over the thumb', async () => {
+  css('.theme { --vselect-background: white; --vselect-border: #aaa; --vselect-muted: #555 }');
+  await render(<Select aria-label="Fruit" className="theme" options={numbers} />);
   await trigger.click();
-  const color = () => getComputedStyle(list.element(), '::-webkit-scrollbar-thumb').backgroundColor;
-  expect(color()).toBe('rgba(0, 0, 0, 0)');
+  const { width, height } = list.element().getBoundingClientRect();
+  const row = option('No. 1').element();
+  const rowWidth = row.getBoundingClientRect().width;
+  // Chrome reports the thumb's hover style in getComputedStyle even over an option.
+  // Read one horizontal line through the painted thumb, using the gray levels above.
+  const pixels = async () => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + (await list.screenshot({ save: false, scale: 'css' }));
+    await image.decode();
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    ctx.drawImage(image, image.width - 6, 20, 6, 1, 0, 0, 6, 1);
+    return [...ctx.getImageData(0, 0, 6, 1).data].filter((_, i) => i % 4 === 0);
+  };
+  const hidden = [255, 255, 255, 255, 255, 255];
+  const slim = [255, 170, 170, 170, 170, 255];
+  expect(await pixels()).toEqual(hidden);
 
   await option('No. 1').hover();
-  expect(color()).toBe('rgb(1, 2, 3)');
+  expect(await pixels()).toEqual(slim);
+  await list.hover({ position: { x: width - 3, y: height - 20 } });
+  expect(await pixels()).toEqual(slim);
+  await list.hover({ position: { x: width - 3, y: 20 } });
+  expect(await pixels()).toEqual([153, 153, 153, 153, 153, 153]);
+  expect(row.getBoundingClientRect().width).toBe(rowWidth);
+  await option('No. 1').hover();
+  expect(await pixels()).toEqual(slim);
 
   await search.hover();
-  expect(color()).toBe('rgba(0, 0, 0, 0)');
+  expect(await pixels()).toEqual(hidden);
 });
 
 test('the scrollbar takes no room from the options', async () => {
